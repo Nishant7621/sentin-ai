@@ -19,26 +19,11 @@ def create_db_engine(url: str):
         connect_args["check_same_thread"] = False
     return create_engine(url, connect_args=connect_args, pool_pre_ping=True)
 
-# Main engine
-try:
-    engine = create_db_engine(settings.DATABASE_URL)
-    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-    # Test connection
-    with engine.connect() as conn:
-        conn.execute(text("SELECT 1"))
-except Exception as e:
-    logger.warning(f"Failed to connect to primary DB ({settings.DATABASE_URL}): {e}. Falling back to SQLite.")
-    sqlite_url = f"sqlite:///{settings.BASE_DIR / 'atlas.db'}"
-    engine = create_db_engine(sqlite_url)
-    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-# Read-only engine for SQL tool
-try:
-    readonly_engine = create_db_engine(settings.READONLY_DATABASE_URL)
-    ReadOnlySessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=readonly_engine)
-except Exception:
-    readonly_engine = engine
-    ReadOnlySessionLocal = SessionLocal
+# Never fall back to a different tenant database or a more privileged session.
+engine = create_db_engine(settings.DATABASE_URL)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+readonly_engine = create_db_engine(settings.READONLY_DATABASE_URL)
+ReadOnlySessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=readonly_engine)
 
 def init_db():
     """Initializes tables"""

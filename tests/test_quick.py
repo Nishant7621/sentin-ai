@@ -37,7 +37,7 @@ def run_tests():
     for i, (client_id, question) in enumerate(test_cases, 1):
         print(f"\n--- [Test #{i}] Client: {client_id} | Question: {question} ---")
         res = workflow.process_query(client_id, question)
-        print(f"Confidence: {res['confidence']} | Escalated: {res['escalated']}")
+        print(f"Escalated: {res['escalated']}")
         print(f"Conflicts detected: {len(res['conflicts'])}")
         print(f"Citations: {[c['label'] for c in res['citations']]}")
         print(f"Derived values: {len(res['derived_values'])}")

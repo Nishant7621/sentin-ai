@@ -1,11 +1,4 @@
-"""
-Pluggable LLM Client for Project Atlas.
-Supports:
-1. Local Ollama (e.g. Llama-3, Mistral) via HTTP API: http://localhost:11434
-2. Cloud LLMs (Gemini, OpenAI) via standard HTTP endpoints
-3. Built-in Deterministic Engine fallback (zero external dependencies, fast, offline)
-"""
-
+"""Optional local Ollama selector with offline fallback."""
 import os
 import json
 import logging
@@ -48,7 +41,7 @@ class LLMClient:
 
     def synthesize(self, system_prompt: str, user_prompt: str, fallback_text: str) -> str:
         """
-        Attempts LLM generation (Ollama / Gemini / OpenAI).
+        Attempts LLM generation (local Ollama).
         If Ollama is not active or times out, gracefully returns the validated fallback.
         """
         if self.provider == "ollama":

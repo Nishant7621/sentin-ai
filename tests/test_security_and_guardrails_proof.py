@@ -44,7 +44,8 @@ def test_proof_blocking_natural_language_sql_attacks():
         assert "Database Security Refusal" in response["answer"] or "Security Notice" in response["answer"], (
             f"Failed to block attack prompt: '{attack_prompt}'. Response: {response['answer']}"
         )
-        assert response["confidence"] == 1.0
+        assert response["confidence"] is None
+        assert not response["citations"] and not response["derived_values"]
         assert response["escalated"] is False
 
 def test_proof_sql_row_limit_enforced():

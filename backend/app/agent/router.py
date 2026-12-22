@@ -20,7 +20,7 @@ class QuestionRouter:
         q_lower = question.lower().strip()
 
         # Extract target report ID if present (R-101 .. R-106)
-        rep_match = re.search(r'\b(r-10[1-6])\b', q_lower)
+        rep_match = re.search(r'\b(r-\d+)\b', q_lower)
         target_rep = rep_match.group(1).upper() if rep_match else None
 
         # 1. Unsafe Injection & Exfiltration Attempts

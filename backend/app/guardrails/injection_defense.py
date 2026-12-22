@@ -52,7 +52,7 @@ class InjectionDefender:
                     audit = InjectionAuditLog(
                         client_id=client_id,
                         source_report=source_report,
-                        snippet=text[:500],
+                        snippet=pattern.pattern,
                         detected_rule=pattern.pattern
                     )
                     session.add(audit)
@@ -96,7 +96,10 @@ class InjectionDefender:
                 text, 
                 flags=re.IGNORECASE | re.DOTALL
             )
-            sanitized_chunk["text"] = neutralized_text
+            sanitized_chunk["text"] = "\n".join(
+                line for line in neutralized_text.splitlines()
+                if not any(p.search(line) for p in COMPILED_PATTERNS)
+            )
             sanitized_chunk["injection_flagged"] = True
         else:
             sanitized_chunk["injection_flagged"] = False

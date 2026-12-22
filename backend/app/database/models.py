@@ -8,7 +8,7 @@ SQLAlchemy models for Project Atlas:
 - injection_audit_logs
 """
 
-from datetime import datetime, date
+from datetime import datetime, timezone, date
 from sqlalchemy import Column, Integer, String, Text, Date, DateTime, ForeignKey
 from sqlalchemy.orm import declarative_base, relationship
 
@@ -55,7 +55,7 @@ class Escalation(Base):
     question = Column(Text, nullable=False)
     reason = Column(String(255), nullable=False)
     status = Column(String(50), default="open")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
 
 class ChatFeedback(Base):
     __tablename__ = "chat_feedback"
@@ -65,7 +65,7 @@ class ChatFeedback(Base):
     question = Column(Text, nullable=False)
     answer = Column(Text, nullable=False)
     rating = Column(String(10), nullable=False)        # 'up', 'down'
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
 
 class InjectionAuditLog(Base):
     __tablename__ = "injection_audit_logs"
@@ -75,4 +75,4 @@ class InjectionAuditLog(Base):
     source_report = Column(String(50), nullable=True)
     snippet = Column(Text, nullable=False)
     detected_rule = Column(String(100), nullable=False)
-    flagged_at = Column(DateTime, default=datetime.utcnow)
+    flagged_at = Column(DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))

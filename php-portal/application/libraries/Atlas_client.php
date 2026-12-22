@@ -14,11 +14,11 @@ class Atlas_client {
     protected $timeout_seconds;
 
     public function __construct() {
-        $this->CI =& get_instance();
+        if (function_exists("get_instance")) $this->CI =& get_instance();
         
         // Load configuration or environment variables
         $this->api_base_url = getenv('ATLAS_API_URL') ? getenv('ATLAS_API_URL') : 'http://127.0.0.1:8000';
-        $this->api_key = getenv('ATLAS_API_KEY') ? getenv('ATLAS_API_KEY') : 'atlas_secret_key_12345';
+        $this->api_key = getenv('ATLAS_API_KEY') ? getenv('ATLAS_API_KEY') : '';
         $this->timeout_seconds = 30;
     }
 

@@ -22,6 +22,7 @@ from app.rag.vector_store import get_vector_store
 
 def test_semantic_cache():
     print("\n--- [Bonus 1 & 2] Testing Entitlement-Aware Semantic Cache ---")
+    get_vector_store(force_refresh=True)
     cache = get_semantic_cache()
     workflow = AgentWorkflow()
 
@@ -39,7 +40,7 @@ def test_semantic_cache():
     res2 = workflow.process_query("C-01", q)
     lat2 = (time.time() - t0) * 1000
     print(f"Request 2 (Exact Query): Latency = {lat2:.2f}ms | Cached = {res2.get('cached', False)} | Sim = {res2.get('cache_similarity')}")
-    assert res2.get("cached", True), "Second request should be a cache hit"
+    assert res2.get("cached", False), "Second request should be a cache hit"
     assert lat2 < 50, f"Cache latency should be < 50ms, got {lat2:.2f}ms"
 
     # Request 3: Semantically Equivalent Query (Cache Hit via Cosine Similarity)

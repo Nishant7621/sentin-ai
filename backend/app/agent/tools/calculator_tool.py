@@ -47,36 +47,18 @@ class CalculatorTool:
             f"Regional market share is assumed to remain constant at {regional_share_percent:.1f}% through {target_year}."
         ]
 
-        ambiguity_note = (
-            f"Base-Year Ambiguity: The source report provides baseline figures for {base_year} "
-            f"but specifies a forecast window of {forecast_start_year}-{target_year}. "
-            f"Compounding over {n_window} forecast years yields {val_window:.2f} {unit} (or ~{round(val_window, 2)} {unit}), "
-            f"whereas compounding over {n_elapsed} elapsed years from {base_year} yields {val_elapsed:.2f} {unit} (or ~3.03 {unit} / {round(val_elapsed, 2)} {unit})."
-        )
-
+        if regional_share_percent == 100:
+            assumptions = [assumptions[0], assumptions[2]]
+        note = (f"Base-year ambiguity: using {n_elapsed} elapsed years from {base_year} "
+                f"gives {val_elapsed:.2f} {unit}.")
+        if forecast_start_year != base_year and n_window > 0:
+            note += (f" Applying the same baseline for only {n_window} years "
+                     f"({forecast_start_year} to {target_year}) gives {val_window:.2f} {unit}.")
         return {
-            "metric": "Projected Market Size",
-            "target_year": target_year,
-            "formula": formula_str,
-            "derived_estimate_5yr": round(val_window, 2),
-            "derived_estimate_6yr": round(val_elapsed, 2),
-            "derived_estimate_6yr_approx": 3.03,
-            "primary_estimate": round(val_window, 2),
-            "unit": unit,
-            "assumptions": assumptions,
-            "base_year_ambiguity": ambiguity_note,
-            "is_derived": True
+            "target_year": target_year, "formula": formula_str,
+            "elapsed_years": n_elapsed, "window_years": n_window,
+            "window_estimate": round(val_window, 2) if n_window >= 0 else None,
+            "primary_estimate": round(val_elapsed, 2),
+            "unit": unit, "assumptions": assumptions,
+            "base_year_ambiguity": note, "is_derived": True,
         }
-
-    @classmethod
-    def calculate_apac_smart_water_2030(cls) -> Dict[str, Any]:
-        """Convenience method for the APAC 2030 projection in R-101"""
-        return cls.calculate_cagr_projection(
-            base_value=4.21,
-            cagr_percent=11.2,
-            base_year=2024,
-            target_year=2030,
-            forecast_start_year=2025,
-            regional_share_percent=38.0,
-            unit="USD Billion"
-        )

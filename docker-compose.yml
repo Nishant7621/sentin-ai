@@ -32,15 +32,16 @@ services:
         condition: service_healthy
     environment:
       ENVIRONMENT: production
+      REPORTS_DIR: /app/data/reports
       DATABASE_URL: mysql+pymysql://atlas_user:atlas_pass@mysql:3306/atlas_db
       READONLY_DATABASE_URL: mysql+pymysql://atlas_ro:atlas_ro_pass@mysql:3306/atlas_db
-      ATLAS_API_KEY: atlas_secret_key_12345
+      DEMO_MODE: "true"
       REQUEST_TIMEOUT_SECONDS: 30
-      CONFIDENCE_THRESHOLD: 0.75
     ports:
       - "8000:8000"
     volumes:
-      - ./data:/app/data
+      - ./data:/app/data:ro
+      - ./php-portal/application/views/chat_view.php:/app/app/chat_view.php:ro
 
   ci3-portal:
     build:
@@ -52,7 +53,7 @@ services:
       - backend
     environment:
       ATLAS_API_URL: http://backend:8000
-      ATLAS_API_KEY: atlas_secret_key_12345
+      DEMO_MODE: "true"
     ports:
       - "8080:80"
 

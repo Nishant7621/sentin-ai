@@ -9,4 +9,6 @@ COPY . /var/www/html/
 
 RUN chown -R www-data:www-data /var/www/html
 
+RUN printf '<Directory /var/www/html>\nFallbackResource /index.php\n</Directory>\n' > /etc/apache2/conf-enabled/atlas.conf
+
 EXPOSE 80

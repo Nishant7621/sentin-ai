@@ -1,5 +1,5 @@
 """
-Cross-Encoder Semantic Re-Ranker for Project Atlas.
+Hybrid vector and keyword reranker for Project Atlas.
 Implements Stage 2 of the Two-Stage Retrieval Pipeline:
 Takes Top 15 candidate chunks from first-stage retrieval and computes fine-grained
 cross-interaction scores between query and document text.
@@ -51,7 +51,7 @@ class CrossEncoderReRanker:
         if page_num and (f"page {page_num}" in q_lower or f"p{page_num}" in q_lower):
             meta_boost *= 1.4
 
-        # Blended cross-encoder score
+        # Blended relevance score
         base_score = (0.50 * semantic_sim + 0.50 * lexical_density) * figure_boost
         final_score = base_score * meta_boost
         return round(final_score, 4)

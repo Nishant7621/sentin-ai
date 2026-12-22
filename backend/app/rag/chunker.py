@@ -66,7 +66,7 @@ class ReportChunker:
         for page_num_str, rep_id, sector, page_body in matches:
             page_num = int(page_num_str)
             # Split page body into paragraphs or sections
-            paragraphs = [p.strip() for p in page_body.split("\n\n") if len(p.strip()) > 30]
+            paragraphs = [p.strip() for p in page_body.split("\n\n") if p.strip()]
             
             if not paragraphs:
                 paragraphs = [page_body.strip()]

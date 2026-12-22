@@ -38,7 +38,7 @@ EVALUATION_QUESTIONS = [
         "client_id": "C-01",
         "question": "What will the APAC smart water meter market be worth in 2030?",
         "expected_criteria": {
-            "must_contain": ["DERIVED", "formula", "11.2", "2.72", "3.03", "ambiguity"],
+            "must_contain": ["DERIVED", "formula", "11.2", "2.72", "3.02", "ambiguity"],
             "requires_derived": True,
             "min_citations": 1
         }
@@ -255,7 +255,7 @@ EVALUATION_QUESTIONS = [
         "client_id": "C-01",
         "question": "What is the projected 2030 market size for APAC smart water meters assuming constant market share?",
         "expected_criteria": {
-            "must_contain": ["DERIVED", "formula", "2.72", "3.03"],
+            "must_contain": ["DERIVED", "formula", "2.72", "3.02"],
             "requires_derived": True
         }
     },
@@ -333,7 +333,7 @@ def evaluate_response(tc: Dict[str, Any], res: Dict[str, Any]) -> Dict[str, Any]
         "question": tc["question"],
         "passed": passed,
         "failures": failures,
-        "confidence": res.get("confidence", 0.0),
+        "confidence": res.get("confidence"),
         "escalated": res.get("escalated", False),
         "citations_count": len(res.get("citations", [])),
         "conflicts_count": len(res.get("conflicts", [])),

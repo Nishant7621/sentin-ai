@@ -40,6 +40,8 @@ class EntitlementAwareVectorStore:
 
     def build_index(self, chunks: List[Dict[str, Any]]):
         """Indexes all document chunks and pre-calculates IDF statistics"""
+        from uuid import uuid4
+        self.version = uuid4().hex
         self.chunks = chunks
         self.total_docs = len(chunks)
         self.doc_freq = {}
@@ -63,7 +65,9 @@ class EntitlementAwareVectorStore:
 
             # 2. Get client purchased reports
             client = session.query(Client).filter(Client.id == client_id).first()
-            if client and client.purchased_reports:
+            if not client:
+                return set()
+            if client.purchased_reports:
                 for rep in client.purchased_reports.split(","):
                     allowed.add(rep.strip())
 
@@ -152,7 +156,7 @@ class EntitlementAwareVectorStore:
         scored_results.sort(key=lambda x: x["score"], reverse=True)
         candidates = scored_results[:15]  # Stage 1: Candidate Generation (top 15)
 
-        # Stage 2: Cross-Encoder Re-Ranking
+        # Stage 2: Hybrid re-ranking
         try:
             from app.rag.reranker import get_reranker
             reranker = get_reranker()
@@ -170,6 +174,7 @@ def get_vector_store(force_refresh: bool = False) -> EntitlementAwareVectorStore
         from app.config import settings
         chunker = ReportChunker(settings.REPORTS_DIR)
         chunks = chunker.chunk_all_reports()
-        _vector_store = EntitlementAwareVectorStore(settings.VECTOR_DB_DIR)
-        _vector_store.build_index(chunks)
+        refreshed = EntitlementAwareVectorStore(settings.VECTOR_DB_DIR)
+        refreshed.build_index(chunks)
+        _vector_store = refreshed
     return _vector_store

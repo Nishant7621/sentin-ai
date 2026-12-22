@@ -14,5 +14,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# Run data report generation and seed DB on start
-CMD python -m app.database.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000
+# Demo mode seeds sample rows during API startup
+CMD uvicorn app.main:app --host 0.0.0.0 --port 8000

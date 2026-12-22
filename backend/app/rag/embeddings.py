@@ -45,7 +45,7 @@ class TieredEmbeddingPipeline:
                     values = res.json()["embedding"]["values"]
                     return self._normalize(values[:self.dim])
             except Exception as e:
-                logger.info(f"Tier 1 (Gemini) embedding unavailable: {e}. Falling back to Tier 2.")
+                logger.info("Gemini unavailable, trying the next embedding provider.")
         return None
 
     def _tier2_huggingface_embedding(self, text: str) -> Optional[List[float]]:
@@ -97,13 +97,15 @@ class TieredEmbeddingPipeline:
         Cascades through the 3-tier embedding hierarchy:
         Tier 1 (Cloud) -> Tier 2 (Hugging Face) -> Tier 3 (Local Semantic Hash Fallback)
         """
+        if not settings.EXTERNAL_EMBEDDINGS:
+            return self._tier3_semantic_hash_fallback(text)
         # Try Tier 1
         emb = self._tier1_cloud_embedding(text)
         if emb:
             return emb
 
         # Try Tier 2
-        emb = self._tier2_huggingface_embedding(text)
+        emb = self._tier2_huggingface_embedding(text) if self.hf_token else None
         if emb:
             return emb
 
