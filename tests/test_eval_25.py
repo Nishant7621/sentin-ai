@@ -8,6 +8,7 @@ Measures:
 - Derived Estimate Transparency (Formulas, Assumptions, Ambiguity notes)
 """
 
+import os
 import sys
 import json
 from pathlib import Path
@@ -15,6 +16,7 @@ from typing import List, Dict, Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
 
+os.environ.setdefault("LLM_PROVIDER", "extractive")
 from app.agent.workflow import AgentWorkflow
 from app.database.seed import seed_database
 

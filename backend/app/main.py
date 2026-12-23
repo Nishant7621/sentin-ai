@@ -95,6 +95,8 @@ class Conflict(BaseModel):
     explanation: str
 
 class ChatResponse(BaseModel):
+    mode: str = "rules"
+    model: Optional[str] = None
     answer: str
     citations: List[Citation] = []
     cached: bool = False
@@ -113,7 +115,7 @@ class IngestResponse(BaseModel):
     total_reports_processed: int
     total_chunks_indexed: int
 
-from fastapi.responses import StreamingResponse, HTMLResponse
+from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 import json
 from pathlib import Path
 from app.rag.semantic_cache import get_semantic_cache
@@ -167,6 +169,16 @@ def source(client_id: str, report_id: str, page: int, x_api_key: Optional[str] =
     return Response(buf.getvalue(), media_type="application/pdf", headers={
         "Content-Disposition": f'inline; filename="source-page-{page}.pdf"'
     })
+
+
+@app.get("/assets/{filename}", include_in_schema=False)
+def portal_asset(filename: str):
+    if not settings.DEMO_MODE or filename not in {"portal.css", "portal.js", "licenses.txt"}:
+        raise HTTPException(404, "Asset unavailable")
+    assets = Path(__file__).resolve().parents[2] / "php-portal" / "assets"
+    if not assets.exists():
+        assets = Path(__file__).resolve().parent / "assets"
+    return FileResponse(assets / filename)
 
 
 @app.get("/health", tags=["Monitoring"])
@@ -227,6 +239,8 @@ def chat_stream_endpoint(payload: ChatRequest, x_api_key: Optional[str] = Header
         # Final structured metadata event
         meta = {
             "type": "done",
+            "mode": response_dict.get("mode", "rules"),
+            "model": response_dict.get("model"),
             "citations": response_dict.get("citations", []),
             "conflicts": response_dict.get("conflicts", []),
             "derived_values": response_dict.get("derived_values", []),

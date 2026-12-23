@@ -36,7 +36,7 @@ if (isset($routes[$path])) {
     $url = $base . $path;
     if ($routes[$path] === 'GET') $url .= '?' . http_build_query($_GET);
     $ch = curl_init($url);
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_TIMEOUT=>35]);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_TIMEOUT=>100]);
     if ($routes[$path] === 'POST') {
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, file_get_contents('php://input'));

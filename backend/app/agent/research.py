@@ -21,7 +21,7 @@ much big size worth value valuation valued market industry revenue revenues perc
 account accounted contribute contributed come comes represent represented region regional global worldwide
 compared compare difference between trust better scope methodology sources disagree constant assuming
 calculate forecast projection projections projected estimated estimate derived expected grow growth rate
-annual compound cagr total only specifically latest year years large stated reported during portion fraction generated contribution""".lower().split())
+annual compound cagr total only specifically latest year years large stated summarize summarise describe explain main key factors stated reported during portion fraction generated contribution""".lower().split())
 
 
 def words(text):
@@ -31,6 +31,18 @@ def words(text):
 def result(answer, evidence=(), conflicts=(), derived=()):
     return dict(answer=answer, citations=CriticFactChecker.verify_citations(answer, evidence),
                 conflicts=list(conflicts), derived_values=list(derived), escalated=False, confidence=None)
+
+
+def grounded(llm, question, sources, fallback, conflicts=(), structured=False):
+    response = result(fallback, sources, conflicts)
+    response["mode"] = "extractive"
+    if llm.provider == "ollama":
+        answer = llm.generate(question, sources, fallback if structured else "")
+        if answer:
+            response.update(answer=answer, mode="rag", model=llm.model)
+        else:
+            response["mode"] = "fallback"
+    return response
 
 
 def research(store, llm, client, question, allowed, requested):
@@ -132,7 +144,12 @@ def research(store, llm, client, question, allowed, requested):
             lines.append("Choose the scope matching your procurement decision.")
             if "R-101" not in allowed:
                 lines.append("An upgrade is required for the broader R-101 scope.")
-        return result("\n\n".join(lines), sources, conflicts, derived)
+        summary = "\n\n".join(lines)
+        if derived or trust or "Derived regional value" in summary:
+            response = result(summary, sources, conflicts, derived)
+            response["mode"] = "calculation" if derived or "Derived regional value" in summary else "extractive"
+            return response
+        return grounded(llm, question, sources, summary, conflicts, structured=True)
 
     # For prose queries rank authorized chunks and require topical support.
     if not terms and not (requested and page_num):
@@ -151,9 +168,4 @@ def research(store, llm, client, question, allowed, requested):
         excerpts.append(c)
     if not excerpts:
         return result(UNKNOWN)
-    # A local model may choose a relevant excerpt, never invent numbers or citations.
-    choices = excerpts[:4]
-    pick = llm.synthesize("Select the most relevant numbered excerpt. Reply with its integer index only.",
-                          question + "\n" + "\n".join(f"{i}. {c['text']}" for i,c in enumerate(choices)), "0")
-    selected = choices[int(pick)] if pick in {str(i) for i in range(len(choices))} else choices[0]
-    return result(selected["text"], [selected])
+    return grounded(llm, question, excerpts[:1], excerpts[0]["text"])

@@ -28,9 +28,11 @@ class Settings(BaseSettings):
         f"sqlite:///{BASE_DIR / 'atlas.db'}"
     )
 
-    # Local answer selection and optional external embeddings
-    LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "extractive")
-    LLM_MODEL: str = os.getenv("LLM_MODEL", "gemini-2.5-flash")
+    # Local answer generation and optional external embeddings
+    LLM_PROVIDER: str = "ollama"
+    OLLAMA_URL: str = "http://127.0.0.1:11434"
+    OLLAMA_MODEL: str = "mistral:latest"
+    OLLAMA_TIMEOUT_SECONDS: int = 90
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
 

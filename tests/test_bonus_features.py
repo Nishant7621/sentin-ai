@@ -6,6 +6,7 @@ Verification Suite for Project Atlas Bonus Features (+10 Points):
 4. Streaming Response Generation (Server-Sent Events)
 """
 
+import os
 import sys
 import time
 from pathlib import Path
@@ -14,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
 
+os.environ.setdefault("LLM_PROVIDER", "extractive")
 from app.agent.workflow import AgentWorkflow
 from app.rag.semantic_cache import get_semantic_cache
 from app.rag.embeddings import get_embedding_pipeline

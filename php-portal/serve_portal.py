@@ -10,7 +10,7 @@ API_URL = os.getenv("ATLAS_API_URL", "http://127.0.0.1:8000").rstrip("/")
 class PortalHandler(BaseHTTPRequestHandler):
     def forward(self):
         path = urlsplit(self.path)
-        routes = {"GET": {"/", "/forecasts", "/source"}, "POST": {"/chat", "/feedback"}}
+        routes = {"GET": {"/", "/forecasts", "/source", "/assets/portal.js", "/assets/portal.css", "/assets/licenses.txt"}, "POST": {"/chat", "/feedback"}}
         if path.path not in routes[self.command]:
             return self.send_error(404)
         size = int(self.headers.get("Content-Length", 0))
@@ -19,7 +19,7 @@ class PortalHandler(BaseHTTPRequestHandler):
         try:
             res = requests.request(self.command, API_URL + path.path, params=path.query,
                                    headers={"Content-Type": "application/json"},
-                                   data=self.rfile.read(size) if size else None, timeout=35)
+                                   data=self.rfile.read(size) if size else None, timeout=100)
         except requests.RequestException:
             return self.send_error(502)
         self.send_response(res.status_code)

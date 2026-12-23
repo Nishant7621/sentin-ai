@@ -143,11 +143,12 @@ class AgentWorkflow:
 
             return result("The report catalog is unavailable. Please try again later.")
 
-        scope = (client_id, frozenset(allowed), self.vector_store.version)
+        scope = (client_id, frozenset(allowed), self.vector_store.version,
+                 self.llm.provider, self.llm.model, self.llm.url)
         hit = self.semantic_cache.get(scope, question)
         if hit:
             return hit
         answer = research(self.vector_store, self.llm, client_id, question, allowed, requested)
-        if answer["citations"]:
+        if answer["citations"] and answer.get("mode") != "fallback":
             self.semantic_cache.put(scope, question, answer)
         return answer

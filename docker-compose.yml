@@ -32,6 +32,7 @@ services:
         condition: service_healthy
     environment:
       ENVIRONMENT: production
+      OLLAMA_URL: http://host.docker.internal:11434
       REPORTS_DIR: /app/data/reports
       DATABASE_URL: mysql+pymysql://atlas_user:atlas_pass@mysql:3306/atlas_db
       READONLY_DATABASE_URL: mysql+pymysql://atlas_ro:atlas_ro_pass@mysql:3306/atlas_db
@@ -41,6 +42,7 @@ services:
       - "8000:8000"
     volumes:
       - ./data:/app/data:ro
+      - ./php-portal/assets:/app/app/assets:ro
       - ./php-portal/application/views/chat_view.php:/app/app/chat_view.php:ro
 
   ci3-portal:
